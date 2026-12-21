@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Résultats générés : on ignore les fichiers mais pas les dossiers ni les .gitkeep
+Résultats/**/*
+!Résultats/**/
+!Résultats/**/.gitkeep
