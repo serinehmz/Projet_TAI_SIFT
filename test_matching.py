@@ -28,7 +28,7 @@ good_matches = apply_lowe_ratio_test(matches, ratio=0.85)
 
 
 # 5. Filter matches
-filtered_matches = filter_matches(good_matches, min_matches=10)
+filtered_matches = filter_matches(good_matches)
 
 
 # 6. Check object detection
