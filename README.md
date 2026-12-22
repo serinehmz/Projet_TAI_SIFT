@@ -1,107 +1,99 @@
-PROJET TAI – RECONNAISSANCE ET LOCALISATION D'OBJETS (SIFT)
+# Projet TAI : reconnaissance et localisation d'objets (SIFT)
 
-Application de reconnaissance et localisation approximative de 15 objets dans
-154 images de scenes, basee sur SIFT (OpenCV + NumPy), sans Deep Learning.
+Application de reconnaissance et de localisation approximative d'objets (15 classes)
+dans des images de scènes, basée sur SIFT, sans Deep Learning.
 
+## État d'avancement
 
-CONTRAINTES RESPECTEES
+| Partie | Responsable | État |
+|---|---|---|
+| SIFT, matching, reconnaissance, recherche par nom | Membre 1 | Réalisé |
+| Homographie, RANSAC, localisation, multi-objets, NMS | Membre 2 | Réalisé |
+| Visualisation, traitement des 154 scènes, évaluation | Membre 3 | À venir |
+| `planning.py`, `main.py` | Travail commun | À venir |
 
-- Python, OpenCV, NumPy uniquement
-- Aucun modele de Deep Learning (pas de CNN, YOLO, Transformers, etc.)
-- Dataset non modifie
+## Contraintes
 
+- Python, principalement OpenCV et NumPy
+- Matplotlib pour certains affichages, Tkinter pour l'interface
+- Aucun modèle de Deep Learning
+- Dataset non modifié
 
-STRUCTURE DU PROJET
+## Structure
 
+```text
 Projet_TAI_SIFT/
-  Dataset/
-    Object/                     (15 classes, images de reference)
-    Scenes/                     (154 scenes)
-    annotations_important.csv   (Ground Truth)
-  sift_detector.py              (Membre 1 : SIFT detect + compute)
-  feature_matching.py           (Membre 1 : BFMatcher, Lowe, filtrage)
-  object_localization.py        (Membre 2 : homographie + RANSAC + polygone)
-  multi_object_detection.py     (Membre 2 : multi-objets + NMS)
-  visualization.py              (Membre 3 : les 2 images demandees)
-  batch_processing.py           (Membre 3 : traitement des 154 scenes)
-  evaluation.py                 (Membre 3 : Precision, Recall, F1, Mean IoU)
-  planning.py                   (Travail commun)
-  main.py                       (Travail commun : integration)
-  test_task1.py                 (Tests Membre 1)
-  test_matching.py
-  test_parameters.py
-  test_localization.py          (Tests Membre 2)
-  test_localization_multi.py
-  test_multi_detection.py
-  visualize_matching.py
-  Resultats/
-    Matching/
-    Detections/
-    Metrics/
-  requirements.txt
-  README.md
+├── Dataset/
+│   ├── Object/                    images de référence (15 classes)
+│   ├── Scenes/                    154 scènes
+│   └── annotations_important.csv  vérité terrain
+├── sift_detector.py               Membre 1
+├── feature_matching.py            Membre 1
+├── object_localization.py         Membre 2
+├── multi_object_detection.py      Membre 2
+├── interface.py                   interface graphique
+├── test_*.py, visualize_matching.py
+├── requirements.txt
+└── README.md
+```
 
+Fichiers à venir : `visualization.py`, `batch_processing.py`, `evaluation.py`
+(Membre 3), `planning.py` et `main.py` (travail commun). Les résultats seront
+enregistrés dans le dossier `Résultats/`.
 
-INSTALLATION
+## Installation
 
+```bash
 pip install -r requirements.txt
+```
 
+## Utilisation
 
-UTILISATION
+```bash
+python interface.py
+```
 
-python main.py
+L'interface permet d'ouvrir une scène, de détecter les objets, de voir les
+correspondances de chaque objet et d'enregistrer l'image des détections.
 
-Le menu permet de :
-1. Detecter un objet unique (image de reference + scene)
-2. Rechercher un objet par son nom
-3. Detecter tous les objets d'une scene (multi-objets)
-4. Traiter les 154 scenes et sauvegarder dans Resultats/
-5. Evaluer les performances (Precision, Recall, F1, Mean IoU)
+## Pipeline
 
-Note : main.py sera ajoute par le travail commun.
+1. SIFT : `sift.detect` puis `sift.compute` (comme dans le TP6)
+2. Matching : `BFMatcher(NORM_L2)` et `knnMatch(k=2)`
+3. Test de Lowe : `m.distance < ratio * n.distance`
+4. Filtrage des doublons par `trainIdx`
+5. Homographie avec RANSAC : `cv2.findHomography`
+6. Polygone : `cv2.perspectiveTransform` des 4 coins de la référence
+7. Validation géométrique : `is_valid_polygon`
+8. NMS : IoU et inclusion entre polygones
 
+## Paramètres par défaut
 
-PIPELINE
+Ces valeurs restent à valider avec l'évaluation.
 
-1. SIFT : sift.detect puis sift.compute (comme dans le TP6)
-2. Matching : BFMatcher(NORM_L2) + knnMatch(k=2)
-3. Lowe Ratio Test : m.distance < ratio * n.distance (defaut 0.75)
-4. Filtrage : deduplication par trainIdx (filter_matches)
-5. Homographie + RANSAC : cv2.findHomography(..., cv2.RANSAC, ...)
-6. Polygone : cv2.perspectiveTransform des 4 coins de la reference
-7. Validation geometrique : is_valid_polygon
-8. NMS : IoU + containment sur les polygones
+| Paramètre | Valeur | Rôle |
+|---|---|---|
+| `ratio` | 0.75 | test de Lowe |
+| `min_matches` | 10 | correspondances minimales |
+| `ransac_thresh` | 5.0 | seuil RANSAC en pixels |
+| `min_inliers` | 8 | inliers minimaux à des positions distinctes |
+| `min_area` | 500 | aire minimale du polygone en pixels² |
+| `iou_thresh` | 0.5 | seuil IoU de la NMS |
+| `containment_thresh` | 0.8 | seuil d'inclusion de la NMS |
+| `top_k` | 5 | références vérifiées géométriquement par classe |
 
+## Tests
 
-PARAMETRES PRINCIPAUX
-
-- ratio : 0.75 (Lowe Ratio Test)
-- min_matches : 10 (seuil de correspondances)
-- ransac_thresh : 5.0 (seuil RANSAC en pixels)
-- min_inliers : 8 (inliers minimaux, positions distinctes)
-- min_area : 500 (aire minimale du polygone)
-- iou_thresh : 0.5 (seuil IoU pour le NMS)
-- containment_thresh : 0.8 (seuil de containment pour le NMS)
-- top_k : 5 (references testees par classe)
-
-
-EQUIPE
-
-- Membre 1 : SIFT, matching, Lowe, reconnaissance, recherche par nom
-- Membre 2 : homographie, RANSAC, localisation, multi-objets, NMS
-- Membre 3 : visualisation, traitement global, evaluation, metriques
-
-
-TESTS
-
+```bash
+# Membre 1
 python test_task1.py
+python test_matching.py
+python test_parameters.py
+python visualize_matching.py
+python test_tp6.py
+
+# Membre 2
 python test_localization.py
 python test_localization_multi.py
 python test_multi_detection.py
-python test_parameters.py
-
-
-REMARQUE
-
-Le dataset n'est pas modifie. Les resultats generes dans Resultats/ sont
-ignores par Git (voir .gitignore), seuls les .gitkeep sont versionnes.
+```
