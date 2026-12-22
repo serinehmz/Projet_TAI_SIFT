@@ -1,12 +1,7 @@
-
 import cv2
 
 
 def load_image(image_path):
-    """
-    Load an image from its path.
-    """
-
     image = cv2.imread(str(image_path))
 
     if image is None:
@@ -18,10 +13,6 @@ def load_image(image_path):
 
 
 def convert_to_gray(image):
-    """
-    Convert a color image into grayscale.
-    """
-
     if image is None:
         raise ValueError("The input image is empty.")
 
@@ -35,41 +26,27 @@ def convert_to_gray(image):
 
 
 def create_sift(nfeatures=0):
-    """
-    Create the SIFT detector.
-
-    nfeatures=0 means that SIFT does not impose
-    a maximum number of features.
-    """
-
     return cv2.SIFT_create(
         nfeatures=nfeatures
     )
 
 
 def extract_features(image, sift=None):
-    """
-    Extract keypoints and descriptors using SIFT.
-    """
-
     gray_image = convert_to_gray(image)
 
     if sift is None:
         sift = create_sift()
 
-    keypoints, descriptors = sift.detectAndCompute(
-        gray_image,
-        None
-    )
+    # Comme dans le TP6 : 1) détection des points clés
+    keypoints = sift.detect(gray_image, None)
+
+    # 2) calcul des descripteurs
+    keypoints, descriptors = sift.compute(gray_image, keypoints)
 
     return keypoints, descriptors
 
 
 def extract_features_from_path(image_path, sift=None):
-    """
-    Load an image and extract its SIFT features.
-    """
-
     image = load_image(image_path)
 
     keypoints, descriptors = extract_features(

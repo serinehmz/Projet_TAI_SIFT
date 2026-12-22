@@ -1,4 +1,3 @@
-
 import cv2
 from pathlib import Path
 
@@ -7,7 +6,6 @@ from sift_detector import (
     create_sift,
     extract_features
 )
-
 
 # Dataset paths
 BASE_DIR = Path(__file__).resolve().parent
@@ -31,16 +29,9 @@ def match_features(descriptors_ref, descriptors_scene):
     if len(descriptors_ref) == 0 or len(descriptors_scene) < 2:
         return []
 
-    bf = cv2.BFMatcher(
-        cv2.NORM_L2,
-        crossCheck=False
-    )
-
-    matches = bf.knnMatch(
-        descriptors_ref,
-        descriptors_scene,
-        k=2
-    )
+    # Brute Force, comme dans le TP6
+    bf = cv2.BFMatcher(cv2.NORM_L2)
+    matches = bf.knnMatch(descriptors_ref, descriptors_scene, k=2)
 
     return matches
 
@@ -56,14 +47,9 @@ def apply_lowe_ratio_test(matches, ratio=0.75):
 
     good_matches = []
 
-    for pair in matches:
-
-        if len(pair) == 2:
-
-            best_match, second_match = pair
-
-            if best_match.distance < ratio * second_match.distance:
-                good_matches.append(best_match)
+    for m, n in matches:
+        if m.distance < ratio * n.distance:
+            good_matches.append(m)
 
     return good_matches
 
@@ -117,23 +103,31 @@ def is_object_detected(good_matches, min_matches=10):
 # ==================================================
 
 def match_object(reference_image, scene_image,
-                 ratio=0.75, min_matches=10):
+                 ratio=0.75, min_matches=10,
+                 scene_features=None):
     """
     Compare one reference image with one scene image.
+
+    scene_features : optional tuple (kp_scene, des_scene) déjà calculé
+                     pour éviter de recalculer SIFT de la scène.
 
     Return keypoints, descriptors and matching results.
     """
 
     sift = create_sift()
 
-    # Extract SIFT features
+    # Extract SIFT features (reference)
     kp_ref, des_ref = extract_features(
         reference_image, sift
     )
 
-    kp_scene, des_scene = extract_features(
-        scene_image, sift
-    )
+    # Scene features : utiliser le cache si fourni
+    if scene_features is None:
+        kp_scene, des_scene = extract_features(
+            scene_image, sift
+        )
+    else:
+        kp_scene, des_scene = scene_features
 
     # Match descriptors
     matches = match_features(
@@ -204,7 +198,8 @@ def get_object_names():
 # ==================================================
 
 def match_object_by_name(object_name, scene_image,
-                         ratio=0.75, min_matches=10):
+                         ratio=0.75, min_matches=10,
+                         scene_features=None):
     """
     Search for an object by its class name.
 
@@ -256,7 +251,8 @@ def match_object_by_name(object_name, scene_image,
             reference_image,
             scene_image,
             ratio,
-            min_matches
+            min_matches,
+            scene_features=scene_features
         )
 
         if (
@@ -292,7 +288,8 @@ def match_object_by_name(object_name, scene_image,
 
 def search_all_objects(scene_image,
                        ratio=0.75,
-                       min_matches=10):
+                       min_matches=10,
+                       scene_features=None):
     """
     Search all available object classes in one scene.
 
@@ -310,7 +307,8 @@ def search_all_objects(scene_image,
             object_name,
             scene_image,
             ratio,
-            min_matches
+            min_matches,
+            scene_features=scene_features
         )
 
         results[object_name] = result
