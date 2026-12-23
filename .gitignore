@@ -20,3 +20,5 @@ Thumbs.db
 Résultats/**/*
 !Résultats/**/
 !Résultats/**/.gitkeep
+
+Dataset/

@@ -121,8 +121,8 @@ def best_localization_for_class(object_name, scene_image, top_k=5,
 
 
 # 5. Tous les objets de la scène
-def detect_all_objects(scene_image, ratio=0.75, min_matches=10,
-                       ransac_thresh=5.0, min_inliers=8,
+def detect_all_objects(scene_image, ratio=0.80, min_matches=7,
+                       ransac_thresh=5.0, min_inliers=6,
                        iou_thresh=0.5, top_k=5, containment_thresh=0.8):
     scene_feats = extract_features(scene_image)  # une seule fois par scène
 
