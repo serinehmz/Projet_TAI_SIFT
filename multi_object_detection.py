@@ -67,8 +67,8 @@ def _list_reference_paths(object_name):
 
 # 4. Meilleure localisation d'une classe
 def best_localization_for_class(object_name, scene_image, top_k=5,
-                                ratio=0.75, min_matches=10,
-                                ransac_thresh=5.0, min_inliers=8,
+                                ratio=0.80, min_matches=7,
+                                ransac_thresh=5.0, min_inliers=6,
                                 scene_feats=None):
     """Retourne la meilleure détection de l'objet, ou None."""
     if scene_feats is None:

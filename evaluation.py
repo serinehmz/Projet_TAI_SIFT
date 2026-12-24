@@ -2,6 +2,7 @@
 
 import csv
 import io
+import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -114,7 +115,7 @@ def run_system(truth, **params):
 
 
 # 8. Les deux rapports, affichés puis enregistrés dans Résultats/Metrics
-def save_reports(predictions, truth):
+def save_reports(predictions, truth, filename="metrics.txt"):
     METRICS_DIR.mkdir(parents=True, exist_ok=True)
     text = io.StringIO()
     with redirect_stdout(text):
@@ -123,12 +124,60 @@ def save_reports(predictions, truth):
         print_report(evaluate(predictions, truth, use_iou=True),
                      "RECONNAISSANCE + LOCALISATION (IoU >= 0.5)", show_iou=True)
     print(text.getvalue())
-    (METRICS_DIR / "metrics.txt").write_text(text.getvalue(), encoding="utf-8")
+    (METRICS_DIR / filename).write_text(text.getvalue(), encoding="utf-8")
+
+
+# 9. Test complémentaire : ignorer les références découpées dans la scène testée
+def find_reference_scenes(scene_names):
+    """{chemin de la référence : scène dont elle est une découpe exacte}."""
+    import cv2
+    from sift_detector import load_image
+    from feature_matching import OBJECTS_DIR
+
+    scenes = {name: load_image(SCENES_DIR / name) for name in scene_names}
+    origin = {}
+    for path in sorted(OBJECTS_DIR.glob("*/*.png")):
+        reference = load_image(path)
+        # essayer d'abord les scènes dont le numéro ressemble (plus rapide)
+        end = path.stem[-3:]
+        order = sorted(scenes, key=lambda n: n.split("-")[0][-3:] != end)
+        for name in order:
+            # différence au carré au meilleur emplacement : ~0 = même découpe
+            diff = cv2.minMaxLoc(cv2.matchTemplate(
+                scenes[name], reference, cv2.TM_SQDIFF))[0]
+            if diff / reference.size < 1.0:
+                origin[str(path)] = name
+                break
+    print(f"{len(origin)} références sont des découpes d'une scène")
+    return origin
+
+
+def run_without_scene_references(truth):
+    """Comme run_system, mais sans les références de la scène testée."""
+    import multi_object_detection as detection
+
+    origin = find_reference_scenes(sorted(truth))
+    list_all = detection._list_reference_paths
+    predictions = {}
+    try:
+        for scene_name in sorted(truth):
+            # le filtre agit AVANT la détection : les autres références
+            # de la classe gardent ainsi leur chance
+            detection._list_reference_paths = lambda obj: [
+                p for p in list_all(obj) if origin.get(str(p)) != scene_name]
+            predictions.update(run_system({scene_name: truth[scene_name]}))
+    finally:
+        detection._list_reference_paths = list_all  # remise en état
+    return predictions
 
 
 def main():
     truth = load_ground_truth()
-    save_reports(run_system(truth), truth)
+    if "--sans-refs" in sys.argv:
+        predictions = run_without_scene_references(truth)
+        save_reports(predictions, truth, "metrics_sans_refs.txt")
+    else:
+        save_reports(run_system(truth), truth)
 
 
 if __name__ == "__main__":
