@@ -10,10 +10,14 @@ PLANNING = {
         ("multi_object_detection.py", "terminé"),
     ],
     "Membre 3 - résultats et évaluation": [
-        ("visualization.py", "à tester sur le dataset"),
-        ("batch_processing.py", "à tester sur le dataset"),
-        ("evaluation.py", "à tester sur le dataset"),
-        ("Analyse des résultats", "à faire"),
+        ("visualization.py", "terminé"),
+        ("batch_processing.py", "terminé"),
+        ("evaluation.py", "terminé"),
+    ],
+    "Travail commun": [
+        ("main.py", "terminé"),
+        ("Analyse des résultats (analyse.md)", "terminé"),
+
     ],
 }
 
