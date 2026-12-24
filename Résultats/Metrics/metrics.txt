@@ -1,0 +1,36 @@
+
+===== RECONNAISSANCE (sans localisation) =====
+Assiette               TP= 37 FP=  0 FN= 17 P=1.000 R=0.685 F1=0.813
+Bol Jaune              TP= 20 FP=  1 FN= 15 P=0.952 R=0.571 F1=0.714
+Bol Vert               TP= 38 FP=  0 FN= 28 P=1.000 R=0.576 F1=0.731
+Canette Blanche        TP= 18 FP=  0 FN=  5 P=1.000 R=0.783 F1=0.878
+Canette Color          TP= 21 FP=  0 FN=  9 P=1.000 R=0.700 F1=0.824
+Canette Jaune          TP= 33 FP=  0 FN=  9 P=1.000 R=0.786 F1=0.880
+Canette Verte          TP= 46 FP=  0 FN= 12 P=1.000 R=0.793 F1=0.885
+Casquette Blanche      TP= 39 FP=  0 FN=  2 P=1.000 R=0.951 F1=0.975
+Casquette Militaire    TP= 18 FP=  0 FN=  3 P=1.000 R=0.857 F1=0.923
+Casquette Noire        TP= 35 FP=  0 FN= 10 P=1.000 R=0.778 F1=0.875
+Cereal Chex            TP= 35 FP=  0 FN=  1 P=1.000 R=0.972 F1=0.986
+Cereal Flakes          TP= 41 FP=  0 FN=  1 P=1.000 R=0.976 F1=0.988
+Mug Blanc              TP= 23 FP=  0 FN= 15 P=1.000 R=0.605 F1=0.754
+Mug Color              TP= 39 FP=  0 FN=  8 P=1.000 R=0.830 F1=0.907
+Mug Jaune              TP= 32 FP=  0 FN= 22 P=1.000 R=0.593 F1=0.744
+GLOBAL                 TP=475 FP=  1 FN=157 P=0.998 R=0.752 F1=0.857
+
+===== RECONNAISSANCE + LOCALISATION (IoU >= 0.5) =====
+Assiette               TP= 37 FP=  0 FN= 17 P=1.000 R=0.685 F1=0.813 mIoU=0.972
+Bol Jaune              TP= 20 FP=  1 FN= 15 P=0.952 R=0.571 F1=0.714 mIoU=0.960
+Bol Vert               TP= 38 FP=  0 FN= 28 P=1.000 R=0.576 F1=0.731 mIoU=0.969
+Canette Blanche        TP= 17 FP=  1 FN=  6 P=0.944 R=0.739 F1=0.829 mIoU=0.846
+Canette Color          TP= 21 FP=  0 FN=  9 P=1.000 R=0.700 F1=0.824 mIoU=0.943
+Canette Jaune          TP= 33 FP=  0 FN=  9 P=1.000 R=0.786 F1=0.880 mIoU=0.931
+Canette Verte          TP= 46 FP=  0 FN= 12 P=1.000 R=0.793 F1=0.885 mIoU=0.924
+Casquette Blanche      TP= 37 FP=  2 FN=  4 P=0.949 R=0.902 F1=0.925 mIoU=0.911
+Casquette Militaire    TP= 18 FP=  0 FN=  3 P=1.000 R=0.857 F1=0.923 mIoU=0.921
+Casquette Noire        TP= 33 FP=  2 FN= 12 P=0.943 R=0.733 F1=0.825 mIoU=0.923
+Cereal Chex            TP= 33 FP=  2 FN=  3 P=0.943 R=0.917 F1=0.930 mIoU=0.840
+Cereal Flakes          TP= 38 FP=  3 FN=  4 P=0.927 R=0.905 F1=0.916 mIoU=0.799
+Mug Blanc              TP= 23 FP=  0 FN= 15 P=1.000 R=0.605 F1=0.754 mIoU=0.964
+Mug Color              TP= 38 FP=  1 FN=  9 P=0.974 R=0.809 F1=0.884 mIoU=0.926
+Mug Jaune              TP= 32 FP=  0 FN= 22 P=1.000 R=0.593 F1=0.744 mIoU=0.961
+GLOBAL                 TP=464 FP= 12 FN=168 P=0.975 R=0.734 F1=0.838 mIoU=0.919
